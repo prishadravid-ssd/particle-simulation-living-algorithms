@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Particle Simulation</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #0a0a0a;
+      font-family: Arial;
+      color: white;
+    }
+    #info {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="info">Particle Simulation — Move mouse to interact</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+
+<script>
+let particles = [];
+
+function setup() {
+  createCanvas(windowWidth, windowHeight);
+
+  // Create particles
+  for (let i = 0; i < 200; i++) {
+    particles.push(new Particle());
+  }
+}
+
+function draw() {
+  background(10, 10, 15);
+
+  for (let p of particles) {
+    p.update();
+    p.edges();
+    p.show();
+    p.connect(particles);
+  }
+}
+
+class Particle {
+  constructor() {
+    this.pos = createVector(random(width), random(height));
+    this.vel = p5.Vector.random2D().mult(random(0.5, 2));
+    this.acc = createVector();
+    this.maxSpeed = 2;
+  }
+
+  update() {
+    // Mouse attraction / repulsion force
+    let mouse = createVector(mouseX, mouseY);
+    let force = p5.Vector.sub(mouse, this.pos);
+    let d = force.mag();
+
+    if (d < 150) {
+      force.setMag(0.2);
+      this.acc.add(force);
+    }
+
+    this.vel.add(this.acc);
+    this.vel.limit(this.maxSpeed);
+    this.pos.add(this.vel);
+    this.acc.mult(0);
+  }
+
+  edges() {
+    if (this.pos.x < 0 || this.pos.x > width) this.vel.x *= -1;
+    if (this.pos.y < 0 || this.pos.y > height) this.vel.y *= -1;
+  }
+
+  show() {
+    noStroke();
+    fill(200, 200, 255, 180);
+    circle(this.pos.x, this.pos.y, 4);
+  }
+
+  connect(particles) {
+    for (let other of particles) {
+      let d = dist(this.pos.x, this.pos.y, other.pos.x, other.pos.y);
+      if (d < 100) {
+        stroke(150, 150, 200, 120 - d);
+        strokeWeight(1);
+        line(this.pos.x, this.pos.y, other.pos.x, other.pos.y);
+      }
+    }
+  }
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}
+</script>
+
+</body>
+</html>
